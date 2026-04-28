@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VLCC TCE Calculator — Angra dos Reis TEBIG 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #ffffff;
+    --bg2:       #f5f5f3;
+    --bg3:       #eeede9;
+    --text:      #1a1a18;
+    --text2:     #6b6b67;
+    --border:    rgba(0,0,0,0.12);
+    --border2:   rgba(0,0,0,0.22);
+    --green:     #0F6E56;
+    --amber:     #854F0B;
+    --red:       #A32D2D;
+    --blue:      #185FA5;
+    --orange:    #BA7517;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:      #1c1c1a;
+      --bg2:     #252523;
+      --bg3:     #2e2e2b;
+      --text:    #f0efeb;
+      --text2:   #999891;
+      --border:  rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.20);
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header { margin-bottom: 1.75rem; }
+  header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  header p  { font-size: 14px; color: var(--text2); }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.35rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--text2); }
+
+  input[type="number"] {
+    padding: 9px 11px;
+    font-size: 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]:focus { outline: none; border-color: #4a90d9; box-shadow: 0 0 0 3px rgba(74,144,217,0.15); }
+
+  input.big { font-size: 20px; font-weight: 600; padding: 10px 12px; }
+  input.derived {
+    background: var(--bg2);
+    color: var(--text2);
+    border-style: dashed;
+  }
+
+  .input-hint { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+
+  @media (max-width: 540px) {
+    .grid4 { grid-template-columns: 1fr 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+  }
+
+  .divider { height: 0.5px; background: var(--border); margin: 14px 0; }
+
+  .spread-row { margin-top: 12px; font-size: 13px; color: var(--text2); }
+  .spread-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    color: var(--text2);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Route blocks */
+  .route-block {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+
+  .route-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .route-name { font-size: 15px; font-weight: 600; }
+  .route-meta { font-size: 12px; color: var(--text2); }
+
+  .entry-label {
+    font-size: 11px;
+    color: var(--text2);
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  .tce-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+  .tce-box {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+  }
+
+  .tce-lbl {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-h { background: #BA7517; }
+  .dot-v { background: #185FA5; }
+
+  .tce-val { font-size: 22px; font-weight: 700; }
+  .tce-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .pos { color: var(--green); }
+  .mid { color: var(--amber); }
+  .neg { color: var(--red);   }
+  .neu { color: var(--text);  }
+
+  .vdays { font-size: 12px; color: var(--text2); margin-top: 10px; text-align: right; }
+
+  .note {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+    border-left: 3px solid var(--border2);
+    padding-left: 12px;
+    margin-top: 0.5rem;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 0.5px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <h1>VLCC TCE Calculator</h1>
+    <p>Angra dos Reis — TEBIG Terminal · 2026 Worldscale Flat Rates</p>
+  </header>
+
+  <!-- Bunker Prices -->
+  <div class="card">
+    <div class="section-title">Bunker prices (USD / mt) — enter manually</div>
+    <div class="grid2">
+      <div class="field">
+        <label>HSFO IFO380 (&gt;0.5%S)</label>
+        <input class="big" type="number" id="hsfo" value="335" step="1" min="0" placeholder="e.g. 335" oninput="renderAll()" />
+        <div class="input-hint">Scrubber-fitted vessels</div>
+      </div>
+      <div class="field">
+        <label>VLSFO (0.5%S — IMO2020)</label>
+        <input class="big" type="number" id="vlsfo" value="435" step="1" min="0" placeholder="e.g. 435" oninput="renderAll()" />
+        <div class="input-hint">Compliant vessels</div>
+      </div>
+    </div>
+    <div class="spread-row">
+      Scrubber spread (VLSFO − HSFO): <span class="spread-badge" id="spread">—</span>
+    </div>
+  </div>
+
+  <!-- Voyage Assumptions -->
+  <div class="card">
+    <div class="section-title">Voyage assumptions</div>
+    <div class="grid4">
+      <div class="field"><label>DWT (mt)</label>
+        <input type="number" id="dwt" value="280000" step="1000" oninput="renderAll()" /></div>
+      <div class="field"><label>Laden cons. (mt/d)</label>
+        <input type="number" id="lcons" value="85" step="0.5" oninput="renderAll()" /></div>
+      <div class="field"><label>Ballast cons. (mt/d)</label>
+        <input type="number" id="bcons" value="78" step="0.5" oninput="renderAll()" /></div>
+      <div class="field"><label>Port cons. (mt/d)</label>
+        <input type="number" id="pcons" value="5" step="0.5" oninput="renderAll()" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid4">
+      <div class="field"><label>Port cost load (USD)</label>
+        <input type="number" id="pcL" value="200000" step="5000" oninput="renderAll()" /></div>
+      <div class="field"><label>Port cost disch. (USD)</label>
+        <input type="number" id="pcD" value="250000" step="5000" oninput="renderAll()" /></div>
+      <div class="field"><label>Misc / extras (USD)</label>
+        <input type="number" id="misc" value="50000" step="5000" oninput="renderAll()" /></div>
+      <div class="field"><label>Commission (%)</label>
+        <input type="number" id="comm" value="3.75" step="0.25" min="0" max="10" oninput="renderAll()" /></div>
+    </div>
+  </div>
+
+  <!-- Routes -->
+  <div id="routes"></div>
+
+  <div class="note">
+    Vessel max 15 yrs &nbsp;·&nbsp; No ex-DD &nbsp;·&nbsp; No maiden voyage &nbsp;·&nbsp; Terms due 1020 LDN &nbsp;·&nbsp; Offers 1030–1130 LDN<br>
+    TCE = (Gross freight − Commission − Port costs − Bunker cost) ÷ Voyage days<br>
+    Speeds: 12 kn laden / 11 kn ballast &nbsp;·&nbsp; Type any one of WS / Lumpsum / USD per tonne — the other two derive automatically
+  </div>
+
+  <footer>VLCC TCE Calculator &nbsp;·&nbsp; Angra dos Reis TEBIG 2026 &nbsp;·&nbsp; All calculations indicative only</footer>
+
+</div><!-- /wrapper -->
+
+<script>
+const ROUTES = [
+  { id: 'qd', name: 'TEBIG → Qingdao', flat: 38.51, distL: 12800, distB: 12800, pdL: 3, pdD: 3, cargo: 260000 },
+  { id: 'pd', name: 'TEBIG → Paradip', flat: 31.37, distL: 10500, distB: 10500, pdL: 3, pdD: 3, cargo: 260000 },
+  { id: 'vd', name: 'TEBIG → Vadinar', flat: 28.84, distL:  9200, distB:  9200, pdL: 3, pdD: 3, cargo: 260000 }
+];
+
+const lastEdited = {};
+ROUTES.forEach(r => lastEdited[r.id] = null);
+
+function gv(id) { return parseFloat(document.getElementById(id).value); }
+function fmt(n, d=0) { if (!isFinite(n)||isNaN(n)) return '—'; return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+function calcTCE(route, fuelPx, freight) {
+  const sdL  = route.distL / (12 * 24);
+  const sdB  = route.distB / (11 * 24);
+  const pd   = route.pdL + route.pdD;
+  const days = sdL + sdB + pd;
+  const bunker = (sdL * gv('lcons') + sdB * gv('bcons') + pd * gv('pcons')) * fuelPx;
+  const ports  = gv('pcL') + gv('pcD') + gv('misc');
+  const comm   = freight * gv('comm') / 100;
+  const tce    = (freight - comm - ports - bunker) / days;
+  return { tce, days };
+}
+
+function tceClass(tce, has) {
+  if (!has || !isFinite(tce)) return 'neu';
+  if (tce >= 30000) return 'pos';
+  if (tce >= 10000) return 'mid';
+  return 'neg';
+}
+
+function setDerived(id, val, decimals) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = (isFinite(val) && !isNaN(val)) ? val.toFixed(decimals) : '';
+  el.classList.add('derived');
+}
+
+function clearDerived(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('derived');
+}
+
+function renderAll() {
+  const hsfo  = gv('hsfo');
+  const vlsfo = gv('vlsfo');
+  document.getElementById('spread').textContent =
+    (isFinite(hsfo) && isFinite(vlsfo)) ? '$' + fmt(vlsfo - hsfo) + ' /mt' : '—';
+
+  ROUTES.forEach(route => {
+    const wsEl  = document.getElementById('ws_'  + route.id);
+    const lsEl  = document.getElementById('ls_'  + route.id);
+    const uptEl = document.getElementById('upt_' + route.id);
+    if (!wsEl) return;
+
+    const src    = lastEdited[route.id];
+    const wsRaw  = parseFloat(wsEl.value);
+    const lsRaw  = parseFloat(lsEl.value);
+    const uptRaw = parseFloat(uptEl.value);
+
+    let freight = NaN;
+
+    if (src === 'ws' && isFinite(wsRaw) && wsRaw > 0) {
+      freight = (wsRaw / 100) * route.flat * route.cargo;
+      setDerived('ls_'  + route.id, freight, 0);
+      setDerived('upt_' + route.id, freight / route.cargo, 4);
+    } else if (src === 'ls' && isFinite(lsRaw) && lsRaw > 0) {
+      freight = lsRaw;
+      setDerived('ws_'  + route.id, (freight / (route.flat * route.cargo)) * 100, 2);
+      setDerived('upt_' + route.id, freight / route.cargo, 4);
+    } else if (src === 'upt' && isFinite(uptRaw) && uptRaw > 0) {
+      freight = uptRaw * route.cargo;
+      setDerived('ws_'  + route.id, (freight / (route.flat * route.cargo)) * 100, 2);
+      setDerived('ls_'  + route.id, freight, 0);
+    }
+
+    const hasRate = isFinite(freight) && freight > 0;
+    const hEl = document.getElementById('tce_h_' + route.id);
+    const vEl = document.getElementById('tce_v_' + route.id);
+    const dvEl= document.getElementById('days_'  + route.id);
+
+    if (hasRate) {
+      const hR = calcTCE(route, isFinite(hsfo)  ? hsfo  : 0, freight);
+      const vR = calcTCE(route, isFinite(vlsfo) ? vlsfo : 0, freight);
+      if (hEl) { hEl.textContent = '$' + fmt(hR.tce) + ' /day'; hEl.className = 'tce-val ' + tceClass(hR.tce, true); }
+      if (vEl) { vEl.textContent = '$' + fmt(vR.tce) + ' /day'; vEl.className = 'tce-val ' + tceClass(vR.tce, true); }
+      if (dvEl) dvEl.textContent = fmt(vR.days, 1) + ' voyage days';
+    } else {
+      if (hEl) { hEl.textContent = '—'; hEl.className = 'tce-val neu'; }
+      if (vEl) { vEl.textContent = '—'; vEl.className = 'tce-val neu'; }
+      if (dvEl) dvEl.textContent = '';
+    }
+  });
+}
+
+function makeHandler(routeId, field) {
+  return function() {
+    clearDerived(field + '_' + routeId);
+    ['ws','ls','upt'].filter(f => f !== field).forEach(f => {
+      const el = document.getElementById(f + '_' + routeId);
+      if (el) { el.value = ''; el.classList.remove('derived'); }
+    });
+    lastEdited[routeId] = field;
+    renderAll();
+  };
+}
+
+function buildRoutes() {
+  const container = document.getElementById('routes');
+  container.innerHTML = '';
+  ROUTES.forEach(route => {
+    const div = document.createElement('div');
+    div.className = 'route-block';
+    div.innerHTML = `
+      <div class="route-hdr">
+        <span class="route-name">${route.name}</span>
+        <span class="route-meta">Flat $${route.flat}/mt &nbsp;·&nbsp; ${(route.cargo/1000).toFixed(0)}kt cargo</span>
+      </div>
+      <div class="entry-label">Enter any one of the three rates — the other two calculate automatically</div>
+      <div class="grid3">
+        <div class="field">
+          <label>Worldscale (WS)</label>
+          <input class="big" type="number" id="ws_${route.id}" placeholder="e.g. 65" step="0.5" min="0" />
+          <div class="input-hint">WS rate</div>
+        </div>
+        <div class="field">
+          <label>Lumpsum (USD)</label>
+          <input class="big" type="number" id="ls_${route.id}" placeholder="e.g. 9,500,000" step="10000" min="0" />
+          <div class="input-hint">Total freight USD</div>
+        </div>
+        <div class="field">
+          <label>USD / tonne cargo</label>
+          <input class="big" type="number" id="upt_${route.id}" placeholder="e.g. 36.54" step="0.01" min="0" />
+          <div class="input-hint">Per mt transported</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="tce-grid">
+        <div class="tce-box">
+          <div class="tce-lbl"><span class="dot dot-h"></span> TCE — HSFO (scrubber)</div>
+          <div class="tce-val neu" id="tce_h_${route.id}">—</div>
+          <div class="tce-sub">scrubber-fitted basis</div>
+        </div>
+        <div class="tce-box">
+          <div class="tce-lbl"><span class="dot dot-v"></span> TCE — VLSFO (compliant)</div>
+          <div class="tce-val neu" id="tce_v_${route.id}">—</div>
+          <div class="tce-sub">IMO2020 compliant basis</div>
+        </div>
+      </div>
+      <div class="vdays" id="days_${route.id}"></div>
+    `;
+    container.appendChild(div);
+    ['ws','ls','upt'].forEach(field => {
+      const el = document.getElementById(field + '_' + route.id);
+      if (el) el.addEventListener('input', makeHandler(route.id, field));
+    });
+  });
+}
+
+buildRoutes();
+renderAll();
+</script>
+</body>
+</html>
